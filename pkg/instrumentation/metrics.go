@@ -1,6 +1,8 @@
 package instrumentation
 
 import (
+	"time"
+
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -9,10 +11,14 @@ import (
 const (
 	NameSpace           = "lightwell_experience"
 	HTTPStatusHistogram = "http_status_histogram"
+	MessageLatency      = "message_latency"
+	MessageResultTotal  = "message_result_total"
 )
 
 type Metrics struct {
 	HTTPStatusHistogram prometheus.HistogramVec
+	MessageLatency      prometheus.Histogram
+	MessageResultTotal  prometheus.CounterVec
 	reg                 *prometheus.Registry
 }
 
@@ -30,6 +36,18 @@ func NewMetrics(reg *prometheus.Registry) *Metrics {
 			Help:      "Duration of HTTP requests",
 			Buckets:   prometheus.DefBuckets,
 		}, []string{"status", "method", "path"}),
+		MessageLatency: promauto.With(reg).NewHistogram(prometheus.HistogramOpts{
+			Namespace: NameSpace,
+			Name:      MessageLatency,
+			Help:      "Time to pickup task messages",
+			//                        1m  5m   30m   1h    2h    3h     5h     10h
+			Buckets: []float64{.5, 1, 60, 300, 1800, 3600, 7200, 10800, 18000, 36000},
+		}),
+		MessageResultTotal: *promauto.With(reg).NewCounterVec(prometheus.CounterOpts{
+			Namespace: NameSpace,
+			Name:      MessageResultTotal,
+			Help:      "Result of task messages",
+		}, []string{"state"}),
 	}
 
 	reg.MustRegister(collectors.NewBuildInfoCollector())
@@ -39,4 +57,22 @@ func NewMetrics(reg *prometheus.Registry) *Metrics {
 
 func (m *Metrics) Registry() *prometheus.Registry {
 	return m.reg
+}
+
+func (m *Metrics) RecordMessageResult(success bool) {
+	if m == nil {
+		return
+	}
+	status := "failed"
+	if success {
+		status = "success"
+	}
+	m.MessageResultTotal.With(prometheus.Labels{"state": status}).Inc()
+}
+
+func (m *Metrics) RecordMessageLatency(msgTime time.Time) {
+	if m == nil {
+		return
+	}
+	m.MessageLatency.Observe(time.Since(msgTime).Seconds())
 }

@@ -13,6 +13,7 @@ import (
 func serveRouter(req *http.Request) (int, []byte, error) {
 	router := echo.New()
 	RegisterPing(router)
+	RegisterOpenAPI(router)
 	rr := httptest.NewRecorder()
 	router.ServeHTTP(rr, req)
 
@@ -34,4 +35,12 @@ func TestPing(t *testing.T) {
 		expected := "{\"message\":\"pong\"}\n"
 		assert.Equal(t, expected, string(body))
 	}
+}
+
+func TestOpenAPI(t *testing.T) {
+	req, _ := http.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/openapi.json", nil)
+	code, body, err := serveRouter(req)
+	assert.Nil(t, err)
+	assert.Equal(t, http.StatusOK, code)
+	assert.Contains(t, string(body), "/api/lightwell-next/v1.0")
 }

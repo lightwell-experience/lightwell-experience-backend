@@ -14,6 +14,7 @@ func ConfigureEcho() *echo.Echo {
 	e.Use(echo_middleware.RequestLogger())
 
 	handler.RegisterPing(e)
+	handler.RegisterOpenAPI(e)
 
 	return e
 }

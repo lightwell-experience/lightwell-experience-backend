@@ -9,3 +9,18 @@ api:
 metrics:
   path: /metrics
   port: 9000
+
+database:
+  host: ""
+  port: 5433
+  user: lightwell
+  password: lightwell
+  name: lightwell
+  ca_cert_path: ""
+
+tasking:
+  heartbeat: 1m
+  worker_count: 3
+  pgx_logging: true
+  retry_wait_upper_bound: 12h
+  pool_limit: 20

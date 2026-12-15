@@ -14,6 +14,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  openapidiff:
+    name: OpenAPI diff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: regenerate OpenAPI
+        run: make openapi-check
+
+  sqlcdiff:
+    name: sqlc diff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: regenerate sqlc store
+        run: make sqlc-generate
+      - name: fail on drift
+        run: git diff --exit-code -- pkg/db/store
+
   golangci:
     name: Lint
     runs-on: ubuntu-latest
