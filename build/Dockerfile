@@ -16,6 +16,7 @@ WORKDIR /
 COPY --from=ca-source /etc/pki/tls/certs/ca-bundle.crt /etc/pki/tls/certs/
 
 COPY --from=builder /go/src/app/release/* ./
+COPY --from=builder /go/src/app/db ./db
 
 USER 1001
 

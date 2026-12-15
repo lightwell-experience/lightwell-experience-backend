@@ -8,6 +8,11 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+const RequestIdLoggingKey = "request_id"
+
+// ContextRequestIDKey is the context key for the request ID carried on a task.
+type ContextRequestIDKey struct{}
+
 func ConfigureLogging() {
 	var writers []io.Writer
 

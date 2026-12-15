@@ -1,0 +1,76 @@
+{
+    "components": {
+        "schemas": {
+            "handler.PingResponse": {
+                "properties": {
+                    "message": {
+                        "example": "pong",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "info": {
+        "contact": {},
+        "description": "API for the Lightwell Experience backend.",
+        "license": {
+            "name": "Apache 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0"
+        },
+        "title": "Lightwell Experience API",
+        "version": "1.0"
+    },
+    "openapi": "3.0.3",
+    "paths": {
+        "/openapi.json": {
+            "get": {
+                "description": "OpenAPI 3 document for this service.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": true,
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "OpenAPI document",
+                "tags": [
+                    "openapi"
+                ]
+            }
+        },
+        "/status": {
+            "get": {
+                "description": "Reports that the API process is running.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handler.PingResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "Service status",
+                "tags": [
+                    "status"
+                ]
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "/api/lightwell-next/v1.0"
+        }
+    ]
+}
