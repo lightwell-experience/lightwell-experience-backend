@@ -13,7 +13,10 @@ objects:
       envName: ${ENV_NAME}
       database:
         name: postgres
-        version: 18
+        version: 16
+      inMemoryDb: true
+      dependencies:
+        - rbac
       deployments:
         - name: service
           replicas: ${{API_REPLICAS}}
@@ -134,7 +137,7 @@ parameters:
   - name: API_REPLICAS
     value: "3"
   - name: TASK_WORKER_REPLICAS
-    value: "1"
+    value: "3"
   - name: CPU_LIMIT_API
     value: 500m
   - name: CPU_REQUEST_API

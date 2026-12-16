@@ -18,7 +18,7 @@ $(SWAG):
 
 .PHONY: openapi
 openapi: install-swag ## Regenerate api/openapi.json from pkg/handler
-	$(SWAG) init --generalInfo api.go --output ./api --dir pkg/handler --outputTypes json,yaml
+	$(SWAG) init --generalInfo api.go --output ./api --dir pkg/handler --outputTypes json,yaml --pd pkg/api
 	go run ./cmd/swagger2openapi/main.go api/swagger.json api/openapi.json
 	rm -f ./api/swagger.json ./api/swagger.yaml ./api/docs.go
 

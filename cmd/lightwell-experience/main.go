@@ -2,14 +2,17 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/labstack/echo/v4"
+	echo_middleware "github.com/labstack/echo/v4/middleware"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/config"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/db"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/handler"
@@ -17,6 +20,7 @@ import (
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/router"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/tasks/queue"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/tasks/worker"
+	mocksrbac "github.com/lightwell-experience/lightwell-experience-backend/pkg/test/mocks/rbac"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/rs/zerolog/log"
@@ -31,9 +35,9 @@ func main() {
 	config.Load()
 	config.ConfigureLogging()
 
-	mode, err := runMode(os.Args)
+	mode, mockRBAC, err := parseArgs(os.Args)
 	if err != nil {
-		log.Fatal().Err(err).Msg("usage: lightwell-experience [api|task-worker]")
+		log.Fatal().Err(err).Msg("usage: lightwell-experience [api|task-worker] [mock_rbac]")
 	}
 
 	if err := connectDatabase(mode == modeTaskWorker); err != nil {
@@ -61,23 +65,35 @@ func main() {
 		pingServer(ctx, &wg)
 		taskWorker(ctx, &wg, metrics)
 	}
+	if mockRBAC {
+		startMockRBAC(ctx, &wg)
+	}
 
 	wg.Wait()
 }
 
-func runMode(args []string) (string, error) {
-	if len(args) < 2 {
-		return modeAPI, nil
-	}
-	switch args[1] {
-	case modeAPI, modeTaskWorker:
-		if len(args) > 2 {
-			return "", fmt.Errorf("unexpected argument %q", args[2])
+func parseArgs(args []string) (string, bool, error) {
+	mode := modeAPI
+	sawMode := false
+	mockRBAC := false
+	for _, arg := range args[1:] {
+		switch arg {
+		case modeAPI, modeTaskWorker:
+			if sawMode {
+				return "", false, fmt.Errorf("unexpected argument %q", arg)
+			}
+			sawMode = true
+			mode = arg
+		case "mock_rbac":
+			if mockRBAC {
+				return "", false, fmt.Errorf("unexpected argument %q", arg)
+			}
+			mockRBAC = true
+		default:
+			return "", false, fmt.Errorf("unknown command %q", arg)
 		}
-		return args[1], nil
-	default:
-		return "", fmt.Errorf("unknown command %q", args[1])
 	}
+	return mode, mockRBAC, nil
 }
 
 func connectDatabase(required bool) error {
@@ -176,5 +192,54 @@ func taskWorker(ctx context.Context, wg *sync.WaitGroup, metrics *instrumentatio
 		go wrk.StartWorkerPool(ctx)
 		<-ctx.Done()
 		wrk.Stop()
+	}()
+}
+
+func startMockRBAC(ctx context.Context, wg *sync.WaitGroup) {
+	e := echo.New()
+	e.HideBanner = true
+	e.Use(echo_middleware.Recover())
+	e.Add(http.MethodGet, mocksrbac.RbacV1Access, mocksrbac.MockRbacV1Access)
+	if config.Get().Features.Kessel.Enabled {
+		e.Add(http.MethodGet, mocksrbac.RbacV2Workspaces, mocksrbac.MockRbacV2Workspaces)
+		startMockInventory(ctx, wg)
+	}
+
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		log.Info().Msg("mock rbac service starting on :8800")
+		err := e.Start(":8800")
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatal().Err(err).Msg("error starting mock rbac service")
+		}
+		log.Info().Msg("mock rbac service stopped")
+	}()
+	go func() {
+		defer wg.Done()
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+		if err := e.Shutdown(shutdownCtx); err != nil {
+			log.Error().Err(err).Msg("error shutting down mock rbac service")
+		}
+	}()
+}
+
+func startMockInventory(ctx context.Context, wg *sync.WaitGroup) {
+	address := config.Get().Clients.Kessel.Server
+	if address == "" {
+		log.Error().Msg("Kessel mock disabled: clients.kessel.server is empty")
+		return
+	}
+	server := mocksrbac.NewMockInventoryServer()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		if err := server.Start(address); err != nil {
+			log.Fatal().Err(err).Msg("error starting mock inventory service")
+		}
+		<-ctx.Done()
+		server.Stop()
 	}()
 }

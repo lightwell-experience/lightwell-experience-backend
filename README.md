@@ -26,6 +26,16 @@ make lint
 make test-unit
 ```
 
+### Local Postgres and Redis
+
+`make compose-up` starts Postgres and Redis, waits until Postgres accepts connections, and runs migrations. `make compose-down` stops both. `make compose-clean` stops them and removes their volumes.
+
+```sh
+make compose-up
+make compose-down
+make compose-clean
+```
+
 ### Run the server 
 
 ```sh
