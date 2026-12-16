@@ -10,6 +10,9 @@ import (
 
 const RequestIdLoggingKey = "request_id"
 
+// HeaderRequestId is the header that carries the request ID.
+const HeaderRequestId = "x-rh-insights-request-id"
+
 // ContextRequestIDKey is the context key for the request ID carried on a task.
 type ContextRequestIDKey struct{}
 

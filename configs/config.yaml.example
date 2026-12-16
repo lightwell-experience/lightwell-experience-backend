@@ -24,3 +24,55 @@ tasking:
   pgx_logging: true
   retry_wait_upper_bound: 12h
   pool_limit: 20
+
+clients:
+  redis:
+    host: ""
+    port: 6379
+    # Compose Redis is plaintext. Leave tls.enabled false outside Clowder.
+    tls:
+      enabled: false
+      ca_cert_path: ""
+  rbac_base_url: ""
+  rbac_timeout: 30
+  kessel:
+    server: ""
+    timeout: 30s
+    auth:
+      enabled: false
+  feature_service:
+    server: ""
+    client_cert_path: ""
+    client_key_path: ""
+    ca_cert_path: ""
+  terms_service:
+    server: ""
+    site: ""
+    event_feature_map: ""
+    client_cert_path: ""
+    client_key_path: ""
+    ca_cert_path: ""
+  lightwell:
+    # CID mappings for lightwellclearinghouse, lightwellclearinghouseread, and lightwellbeacon.
+    # Each value is a JSON object, for example {"CID-00000": ["20007461"]}.
+    cid_org_id: ""
+    cid_user_mapping: ""
+
+features:
+  lightwell:
+    enabled: false
+  lightwell_notifications:
+    enabled: false
+  lightwell_lens:
+    enabled: false
+  lightwell_store_uploads:
+    enabled: false
+  lightwell_terms:
+    enabled: false
+  lightwell_lens_coverage_tracking:
+    enabled: false
+  # Feature Service names that grant lightwelllens and lightwellstoreuploads
+  # when the caller is outside the allowlists. Leave unset for no entitlement bypass.
+  # lightwell_lens_internal_entitled_features: ["feature-name"]
+  kessel:
+    enabled: false

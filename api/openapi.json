@@ -1,6 +1,23 @@
 {
     "components": {
         "schemas": {
+            "api.Feature": {
+                "properties": {
+                    "accessible": {
+                        "type": "boolean"
+                    },
+                    "enabled": {
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "api.FeatureSet": {
+                "additionalProperties": {
+                    "$ref": "#/components/schemas/api.Feature"
+                },
+                "type": "object"
+            },
             "handler.PingResponse": {
                 "properties": {
                     "message": {
@@ -24,6 +41,27 @@
     },
     "openapi": "3.0.3",
     "paths": {
+        "/features/": {
+            "get": {
+                "description": "Returns the Lightwell flags and kessel for the caller. Each item is enabled and accessible. lightwelllens and lightwellstoreuploads also accept a Feature Service entitlement. lightwellclearinghouse follows the CID org mapping. lightwellclearinghouseread and lightwellbeacon follow the CID user mapping.",
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/api.FeatureSet"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    }
+                },
+                "summary": "List feature flags",
+                "tags": [
+                    "features"
+                ]
+            }
+        },
         "/openapi.json": {
             "get": {
                 "description": "OpenAPI 3 document for this service.",
