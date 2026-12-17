@@ -17,8 +17,8 @@ clean: ## Clean binaries
 	@[ ! -e "$(GO_OUTPUT)" ] || for item in cmd/*; do rm -vf "$(GO_OUTPUT)/$${item##cmd/}"; done
 
 .PHONY: run
-run: $(GO_OUTPUT)/lightwell-experience ## Run the API and metrics server
-	"$(GO_OUTPUT)/lightwell-experience"
+run: $(GO_OUTPUT)/lightwell-experience ## Run the API and the local RBAC mock
+	"$(GO_OUTPUT)/lightwell-experience" api mock_rbac
 
 .PHONY: tidy
 tidy:

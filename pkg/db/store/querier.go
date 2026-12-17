@@ -11,7 +11,10 @@ import (
 )
 
 type Querier interface {
+	CountRepositories(ctx context.Context, arg CountRepositoriesParams) (int64, error)
 	GetTask(ctx context.Context, id uuid.UUID) (Task, error)
+	ListRepositories(ctx context.Context, arg ListRepositoriesParams) ([]ListRepositoriesRow, error)
+	UpsertRepository(ctx context.Context, arg UpsertRepositoryParams) (Repository, error)
 }
 
 var _ Querier = (*Queries)(nil)

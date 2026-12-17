@@ -143,3 +143,14 @@ func (c *TermsServiceCertUser) ClientCertPath() string {
 func (c *TermsServiceCertUser) ClientKeyPath() string {
 	return Get().Clients.TermsService.ClientKeyPath
 }
+
+// PulpCertUser reads clients.pulp certificate fields.
+// Basic auth does not send this certificate. An empty username uses it.
+type PulpCertUser struct{}
+
+func (c *PulpCertUser) ClientCert() string     { return Get().Clients.Pulp.ClientCert }
+func (c *PulpCertUser) ClientKey() string      { return Get().Clients.Pulp.ClientKey }
+func (c *PulpCertUser) CACert() string         { return Get().Clients.Pulp.CACert }
+func (c *PulpCertUser) CACertPath() string     { return Get().Clients.Pulp.CACertPath }
+func (c *PulpCertUser) ClientCertPath() string { return Get().Clients.Pulp.ClientCertPath }
+func (c *PulpCertUser) ClientKeyPath() string  { return Get().Clients.Pulp.ClientKeyPath }

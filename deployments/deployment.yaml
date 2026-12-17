@@ -34,6 +34,11 @@ objects:
                 args:
                   - /dbmigrate
                   - up
+              - name: external-repos-import
+                inheritEnv: true
+                args:
+                  - /external-repos
+                  - import
             image: ${IMAGE}:${IMAGE_TAG}
             livenessProbe:
               failureThreshold: 3
@@ -138,6 +143,8 @@ objects:
                     name: lightwell-sso-service-account
                     key: client_secret
                     optional: true
+              - name: OPTIONS_LIGHTWELL_IGNORE_REPOS
+                value: ${OPTIONS_LIGHTWELL_IGNORE_REPOS}
             resources:
               limits:
                 cpu: ${CPU_LIMIT_API}
@@ -330,3 +337,5 @@ parameters:
     value: ""
   - name: CLIENTS_KESSEL_AUTH_GRPC_INSECURE
     value: "false"
+  - name: OPTIONS_LIGHTWELL_IGNORE_REPOS
+    value: ""

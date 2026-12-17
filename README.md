@@ -26,9 +26,15 @@ make lint
 make test-unit
 ```
 
-### Local Postgres and Redis
+### Local Postgres, Redis, and Pulp
 
-`make compose-up` starts Postgres and Redis, waits until Postgres accepts connections, and runs migrations. `make compose-down` stops both. `make compose-clean` stops them and removes their volumes.
+`make compose-up` starts Postgres, Redis, and the Pulp stack from `compose_files/pulp/docker-compose.yml`, the same split content-sources uses. It waits until Postgres and Pulp accept connections, then runs migrations. Postgres listens on `localhost:5433` (database `lightwell`, user `lightwell`, password `lightwell`). Pulp listens on `https://localhost:8443` (user `admin`, password `password`). `make compose-down` stops them. `make compose-clean` stops them and removes their volumes.
+
+Distribution content URLs use the `pulp.content` host. Add it once:
+
+```sh
+sudo echo "<your-host-ip> pulp.content" | sudo tee -a /etc/hosts
+```
 
 ```sh
 make compose-up
@@ -36,7 +42,17 @@ make compose-down
 make compose-clean
 ```
 
-### Run the server 
+### Import the Lightwell catalog
+
+`make lightwell-repos` creates the `lightwell` and `public-lightwell-demo` domains and the allowlist distributions on that Pulp, then imports the allowlists. `make repos-import` runs only the import. Names in `options.lightwell_ignore_repos` are skipped. `demo=true` on the list API returns the demo catalog (org `-4`) instead of the shared catalog (org `-3`).
+
+```sh
+make lightwell-repos
+```
+
+### Run the server
+
+`make run` starts the API and the local RBAC mock on `:8800`. The example config grants repository read to `snapUser`, which is the default user from `scripts/header.sh`.
 
 ```sh
 make run
@@ -46,6 +62,7 @@ make run
 
 ```sh
 curl http://localhost:8000/ping
+curl -H "$(./scripts/header.sh 12345)" http://localhost:8000/api/lightwell-next/v1.0/repositories/
 ```
 
 ### Metrics
