@@ -55,6 +55,89 @@ objects:
               periodSeconds: 5
               successThreshold: 1
               timeoutSeconds: 120
+            env:
+              - name: CLIENTS_PULP_SERVER
+                value: ${CLIENTS_PULP_SERVER}
+              - name: CLIENTS_PULP_USERNAME
+                value: ${CLIENTS_PULP_USERNAME}
+              - name: CLIENTS_PULP_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: pulp-api-token
+                    key: password
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_USERNAME
+                value: ${CLIENTS_LIGHTWELL_USERNAME}
+              - name: CLIENTS_LIGHTWELL_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: pulp-content-access-token
+                    key: password
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_CID_ORG_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: cid-org-id-mapping
+                    key: mapping
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_CID_USER_MAPPING
+                valueFrom:
+                  secretKeyRef:
+                    name: cid-user-mapping
+                    key: mapping
+                    optional: true
+              - name: CLIENTS_FEATURE_SERVICE_SERVER
+                value: ${CLIENTS_FEATURE_SERVICE_SERVER}
+              - name: CLIENTS_FEATURE_SERVICE_CLIENT_CERT
+                valueFrom:
+                  secretKeyRef:
+                    name: content-sources-candlepin
+                    key: cert
+                    optional: true
+              - name: CLIENTS_FEATURE_SERVICE_CLIENT_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: content-sources-candlepin
+                    key: key
+                    optional: true
+              - name: CLIENTS_TERMS_SERVICE_SERVER
+                value: ${CLIENTS_TERMS_SERVICE_SERVER}
+              - name: CLIENTS_TERMS_SERVICE_SITE
+                value: ${CLIENTS_TERMS_SERVICE_SITE}
+              - name: CLIENTS_TERMS_SERVICE_EVENT_FEATURE_MAP
+                value: ${CLIENTS_TERMS_SERVICE_EVENT_FEATURE_MAP}
+              - name: CLIENTS_TERMS_SERVICE_CLIENT_CERT
+                valueFrom:
+                  secretKeyRef:
+                    name: terms-service-cert
+                    key: cert
+                    optional: true
+              - name: CLIENTS_TERMS_SERVICE_CLIENT_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: terms-service-cert
+                    key: key
+                    optional: true
+              - name: CLIENTS_KESSEL_SERVER
+                value: ${CLIENTS_KESSEL_SERVER}
+              - name: CLIENTS_KESSEL_AUTH_ENABLED
+                value: ${CLIENTS_KESSEL_AUTH_ENABLED}
+              - name: CLIENTS_KESSEL_AUTH_OIDC_ISSUER
+                value: ${CLIENTS_KESSEL_AUTH_OIDC_ISSUER}
+              - name: CLIENTS_KESSEL_AUTH_GRPC_INSECURE
+                value: ${CLIENTS_KESSEL_AUTH_GRPC_INSECURE}
+              - name: CLIENTS_KESSEL_AUTH_CLIENT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: lightwell-sso-service-account
+                    key: client_id
+                    optional: true
+              - name: CLIENTS_KESSEL_AUTH_CLIENT_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: lightwell-sso-service-account
+                    key: client_secret
+                    optional: true
             resources:
               limits:
                 cpu: ${CPU_LIMIT_API}
@@ -98,6 +181,77 @@ objects:
               periodSeconds: 5
               successThreshold: 1
               timeoutSeconds: 120
+            env:
+              - name: CLIENTS_PULP_SERVER
+                value: ${CLIENTS_PULP_SERVER}
+              - name: CLIENTS_PULP_USERNAME
+                value: ${CLIENTS_PULP_USERNAME}
+              - name: CLIENTS_PULP_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: pulp-api-token
+                    key: password
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_USERNAME
+                value: ${CLIENTS_LIGHTWELL_USERNAME}
+              - name: CLIENTS_LIGHTWELL_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: pulp-content-access-token
+                    key: password
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_CID_ORG_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: cid-org-id-mapping
+                    key: mapping
+                    optional: true
+              - name: CLIENTS_LIGHTWELL_CID_USER_MAPPING
+                valueFrom:
+                  secretKeyRef:
+                    name: cid-user-mapping
+                    key: mapping
+                    optional: true
+              - name: CLIENTS_FEATURE_SERVICE_SERVER
+                value: ${CLIENTS_FEATURE_SERVICE_SERVER}
+              - name: CLIENTS_TERMS_SERVICE_SERVER
+                value: ${CLIENTS_TERMS_SERVICE_SERVER}
+              - name: CLIENTS_TERMS_SERVICE_SITE
+                value: ${CLIENTS_TERMS_SERVICE_SITE}
+              - name: CLIENTS_TERMS_SERVICE_EVENT_FEATURE_MAP
+                value: ${CLIENTS_TERMS_SERVICE_EVENT_FEATURE_MAP}
+              - name: CLIENTS_TERMS_SERVICE_CLIENT_CERT
+                valueFrom:
+                  secretKeyRef:
+                    name: terms-service-cert
+                    key: cert
+                    optional: true
+              - name: CLIENTS_TERMS_SERVICE_CLIENT_KEY
+                valueFrom:
+                  secretKeyRef:
+                    name: terms-service-cert
+                    key: key
+                    optional: true
+              - name: CLIENTS_KESSEL_SERVER
+                value: ${CLIENTS_KESSEL_SERVER}
+              - name: CLIENTS_KESSEL_AUTH_ENABLED
+                value: ${CLIENTS_KESSEL_AUTH_ENABLED}
+              - name: CLIENTS_KESSEL_AUTH_OIDC_ISSUER
+                value: ${CLIENTS_KESSEL_AUTH_OIDC_ISSUER}
+              - name: CLIENTS_KESSEL_AUTH_GRPC_INSECURE
+                value: ${CLIENTS_KESSEL_AUTH_GRPC_INSECURE}
+              - name: CLIENTS_KESSEL_AUTH_CLIENT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: lightwell-sso-service-account
+                    key: client_id
+                    optional: true
+              - name: CLIENTS_KESSEL_AUTH_CLIENT_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: lightwell-sso-service-account
+                    key: client_secret
+                    optional: true
             resources:
               limits:
                 cpu: ${CPU_LIMIT_TASK_WORKER}
@@ -154,3 +308,25 @@ parameters:
     value: 500Mi
   - name: MEMORY_REQUEST_TASK_WORKER
     value: 100Mi
+  - name: CLIENTS_PULP_SERVER
+    value: ""
+  - name: CLIENTS_PULP_USERNAME
+    value: ""
+  - name: CLIENTS_LIGHTWELL_USERNAME
+    value: ""
+  - name: CLIENTS_FEATURE_SERVICE_SERVER
+    value: ""
+  - name: CLIENTS_TERMS_SERVICE_SERVER
+    value: ""
+  - name: CLIENTS_TERMS_SERVICE_SITE
+    value: ""
+  - name: CLIENTS_TERMS_SERVICE_EVENT_FEATURE_MAP
+    value: ""
+  - name: CLIENTS_KESSEL_SERVER
+    value: ""
+  - name: CLIENTS_KESSEL_AUTH_ENABLED
+    value: "false"
+  - name: CLIENTS_KESSEL_AUTH_OIDC_ISSUER
+    value: ""
+  - name: CLIENTS_KESSEL_AUTH_GRPC_INSECURE
+    value: "false"
