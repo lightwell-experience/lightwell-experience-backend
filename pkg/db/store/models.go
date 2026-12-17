@@ -32,6 +32,28 @@ type ReadyTask struct {
 	CancelAttempted bool        `json:"cancel_attempted"`
 }
 
+type Repository struct {
+	Uuid                        uuid.UUID `json:"uuid"`
+	Name                        string    `json:"name"`
+	Ecosystem                   string    `json:"ecosystem"`
+	SecurityLevel               string    `json:"security_level"`
+	RepositoryHref              string    `json:"repository_href"`
+	BasePath                    string    `json:"base_path"`
+	DistributionUrl             string    `json:"distribution_url"`
+	Domain                      string    `json:"domain"`
+	OrgID                       string    `json:"org_id"`
+	FeatureName                 string    `json:"feature_name"`
+	OsvPath                     string    `json:"osv_path"`
+	LastImportRepositoryVersion string    `json:"last_import_repository_version"`
+	PackageImportForcedAt       string    `json:"package_import_forced_at"`
+	PackageCount                int32     `json:"package_count"`
+	VersionCount                int32     `json:"version_count"`
+	BuildCount                  int32     `json:"build_count"`
+	Status                      string    `json:"status"`
+	CreatedAt                   time.Time `json:"created_at"`
+	UpdatedAt                   time.Time `json:"updated_at"`
+}
+
 type Task struct {
 	ID              uuid.UUID   `json:"id"`
 	OrgID           *string     `json:"org_id"`

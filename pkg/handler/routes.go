@@ -11,6 +11,7 @@ import (
 func RegisterRoutes(engine *echo.Echo) {
 	group := engine.Group(fullAPIPrefix)
 	RegisterFeaturesRoutes(group)
+	RegisterRepositoryRoutes(group)
 }
 
 func addRepoRoute(e *echo.Group, method string, path string, h echo.HandlerFunc, verb rbac.Verb, m ...echo.MiddlewareFunc) {

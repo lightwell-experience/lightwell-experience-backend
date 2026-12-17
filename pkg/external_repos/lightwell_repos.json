@@ -1,0 +1,55 @@
+[
+  {
+    "name": "lightwell/java/remediated",
+    "type": "maven",
+    "base_path": "java/remediated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions",
+    "osv_path": "lightwell/osv/java/remediated"
+  },
+  {
+    "name": "lightwell/java/validated",
+    "type": "maven",
+    "base_path": "java/validated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions"
+  },
+  {
+    "name": "lightwell/java/predisclosure",
+    "type": "maven",
+    "base_path": "java/predisclosure",
+    "feature_name": "lightwell-network,lightwell-clearinghouse",
+    "osv_path": "lightwell/osv/java/predisclosure"
+  },
+  {
+    "name": "lightwell/python/validated",
+    "type": "python",
+    "base_path": "python/validated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions"
+  },
+  {
+    "name": "lightwell/python/remediated",
+    "type": "python",
+    "base_path": "python/remediated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions",
+    "osv_path": "lightwell/osv/python/remediated"
+  },
+  {
+    "name": "lightwell/python/predisclosure",
+    "type": "python",
+    "base_path": "python/predisclosure",
+    "feature_name": "lightwell-network,lightwell-clearinghouse",
+    "osv_path": "lightwell/osv/python/predisclosure"
+  },
+  {
+    "name": "lightwell/javascript/validated",
+    "type": "npm",
+    "base_path": "javascript/validated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions"
+  },
+  {
+    "name": "lightwell/javascript/remediated",
+    "type": "npm",
+    "base_path": "javascript/remediated",
+    "feature_name": "lightwell-network,lightwell-clearinghouse,lightwell-research-institutions",
+    "osv_path": "lightwell/osv/javascript/remediated"
+  }
+]

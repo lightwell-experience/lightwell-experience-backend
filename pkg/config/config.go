@@ -30,9 +30,27 @@ const (
 	LightwellOrg = "-3"
 	// LightwellDemoOrg is the demo catalog owner. Responses may carry it.
 	LightwellDemoOrg = "-4"
+	// LightwellDomainName is the Pulp domain for org -3.
+	LightwellDomainName = "lightwell"
+	// LightwellDemoDomainName is the Pulp domain for org -4.
+	LightwellDemoDomainName = "public-lightwell-demo"
 	// LightwellClearinghouseFeature is the Feature Service name that skips terms.
 	LightwellClearinghouseFeature = "lightwell-clearinghouse"
+	// RepositoryStatusValid is the status written when a repository import succeeds.
+	RepositoryStatusValid = "Valid"
 )
+
+// DomainForOrg returns the Pulp domain stored on a catalog row.
+func DomainForOrg(orgID string) (string, bool) {
+	switch orgID {
+	case LightwellOrg:
+		return LightwellDomainName, true
+	case LightwellDemoOrg:
+		return LightwellDemoDomainName, true
+	default:
+		return "", false
+	}
+}
 
 // RBACApplication is the rbac-client-go application string. It stays
 // content-sources so existing repository permissions still apply.
@@ -103,6 +121,21 @@ type Clients struct {
 	FeatureService FeatureService `mapstructure:"feature_service"`
 	TermsService   TermsService   `mapstructure:"terms_service"`
 	Lightwell      Lightwell      `mapstructure:"lightwell"`
+	Pulp           Pulp           `mapstructure:"pulp"`
+}
+
+// Pulp is the Pulp API. A username selects basic auth and the client certificate is not sent.
+// There is no Pulp database client.
+type Pulp struct {
+	Server         string `mapstructure:"server"`
+	Username       string `mapstructure:"username"`
+	Password       string `mapstructure:"password"`
+	ClientCert     string `mapstructure:"client_cert"`
+	ClientKey      string `mapstructure:"client_key"`
+	CACert         string `mapstructure:"ca_cert"`
+	ClientCertPath string `mapstructure:"client_cert_path"`
+	ClientKeyPath  string `mapstructure:"client_key_path"`
+	CACertPath     string `mapstructure:"ca_cert_path"`
 }
 
 // RbacClusters holds optional named RBAC endpoints.
@@ -286,10 +319,12 @@ type Feature struct {
 	Users         *[]string `mapstructure:"users"`
 }
 
-// Options configures Feature Service entitlement lookups.
+// Options configures Feature Service entitlement lookups and Lightwell import.
 type Options struct {
-	FeatureFilter []string `mapstructure:"feature_filter"`
-	EntitleAll    bool     `mapstructure:"entitle_all"`
+	FeatureFilter        []string `mapstructure:"feature_filter"`
+	EntitleAll           bool     `mapstructure:"entitle_all"`
+	LoadLightwellDemo    bool     `mapstructure:"load_lightwell_demo"`
+	LightwellIgnoreRepos []string `mapstructure:"lightwell_ignore_repos"`
 }
 
 // Mocks configures the local RBAC and Inventory mocks.
@@ -407,8 +442,20 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("clients.lightwell.cid_org_id", "")
 	v.SetDefault("clients.lightwell.cid_user_mapping", "")
 
+	v.SetDefault("clients.pulp.server", "")
+	v.SetDefault("clients.pulp.username", "")
+	v.SetDefault("clients.pulp.password", "")
+	v.SetDefault("clients.pulp.client_cert", "")
+	v.SetDefault("clients.pulp.client_key", "")
+	v.SetDefault("clients.pulp.ca_cert", "")
+	v.SetDefault("clients.pulp.client_cert_path", "")
+	v.SetDefault("clients.pulp.client_key_path", "")
+	v.SetDefault("clients.pulp.ca_cert_path", "")
+
 	v.SetDefault("options.feature_filter", nil)
 	v.SetDefault("options.entitle_all", false)
+	v.SetDefault("options.load_lightwell_demo", true)
+	v.SetDefault("options.lightwell_ignore_repos", []string{})
 
 	setFeatureDefaults(v, "features.lightwell")
 	setFeatureDefaults(v, "features.lightwell_notifications")

@@ -12,6 +12,7 @@ include mk/sqlc.mk
 include mk/docker.mk
 include mk/meta-repos.mk
 include mk/repos.mk
+include mk/pulp.mk
 include mk/meta-compose.mk
 include mk/compose.mk
 include mk/meta-deployment.mk

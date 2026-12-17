@@ -41,14 +41,19 @@ func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 		assert.Equal(t, http.StatusOK, rec.Code, path)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
-	rec := httptest.NewRecorder()
-	e.ServeHTTP(rec, req)
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	for _, path := range []string{
+		"/api/lightwell-next/v1.0/features/",
+		"/api/lightwell-next/v1.0/repositories/",
+	} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, req)
+		assert.Equal(t, http.StatusBadRequest, rec.Code, path)
+	}
 
-	req = httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
 	req.Header.Set("X-Rh-Identity", identityHeader(t, "12345", "alice"))
-	rec = httptest.NewRecorder()
+	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
 	var flags api.FeatureSet
@@ -72,6 +77,12 @@ func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 		assert.False(t, flag.Enabled)
 		assert.False(t, flag.Accessible)
 	}
+
+	req = httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/repositories/", nil)
+	req.Header.Set("X-Rh-Identity", identityHeader(t, "12345", "alice"))
+	rec = httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 }
 
 func TestFeaturesRouteUsesRepositoryRead(t *testing.T) {

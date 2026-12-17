@@ -11,7 +11,7 @@ metrics:
   port: 9000
 
 database:
-  host: ""
+  host: localhost
   port: 5433
   user: lightwell
   password: lightwell
@@ -27,13 +27,13 @@ tasking:
 
 clients:
   redis:
-    host: ""
+    host: localhost
     port: 6379
     # Compose Redis is plaintext. Leave tls.enabled false outside Clowder.
     tls:
       enabled: false
       ca_cert_path: ""
-  rbac_base_url: ""
+  rbac_base_url: http://localhost:8800/api/rbac/v1
   rbac_timeout: 30
   kessel:
     server: ""
@@ -57,10 +57,22 @@ clients:
     # Each value is a JSON object, for example {"CID-00000": ["20007461"]}.
     cid_org_id: ""
     cid_user_mapping: ""
+  pulp:
+    server: https://localhost:8443
+    username: admin
+    password: password
+
+options:
+  load_lightwell_demo: true
+  lightwell_ignore_repos: []
+
+mocks:
+  rbac:
+    user_read: ["snapUser"]
 
 features:
   lightwell:
-    enabled: false
+    enabled: true
   lightwell_notifications:
     enabled: false
   lightwell_lens:

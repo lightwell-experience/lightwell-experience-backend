@@ -52,8 +52,7 @@ func newRbacMiddleware() echo.MiddlewareFunc {
 	timeout := time.Duration(cfg.Clients.RbacTimeout) * time.Second
 	rbacClient, err := rbac.NewClientWrapperImpl(cfg.Clients.RbacBaseURL, timeout)
 	if err != nil {
-		log.Error().Err(err).Msg("RBAC client disabled")
-		return nil
+		log.Fatal().Err(err).Msg("could not create rbac client")
 	}
 	return middleware.NewRbac(middleware.Rbac{
 		Skipper:        middleware.SkipMiddleware,
@@ -70,8 +69,7 @@ func newKesselClient(cfg *config.Configuration) rbac.ClientWrapper {
 	}
 	client, err := rbac.NewKesselClientWrapper()
 	if err != nil {
-		log.Error().Err(err).Msg("Kessel client disabled")
-		return nil
+		log.Fatal().Err(err).Msg("could not create kessel client")
 	}
 	return client
 }
