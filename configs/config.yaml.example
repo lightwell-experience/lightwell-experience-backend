@@ -3,9 +3,6 @@ logging:
   console: true
   color: true
 
-api:
-  path: lightwell-next
-
 metrics:
   path: /metrics
   port: 9000
@@ -65,6 +62,8 @@ clients:
 options:
   load_lightwell_demo: true
   lightwell_ignore_repos: []
+  # RFC3339 timestamp. A new value forces each repository once. Empty does not force.
+  lightwell_package_import_force_at: ""
 
 mocks:
   rbac:

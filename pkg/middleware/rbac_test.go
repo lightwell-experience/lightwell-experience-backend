@@ -28,21 +28,20 @@ func TestKesselFlagWithoutClientDenies(t *testing.T) {
 	t.Cleanup(func() { config.LoadedConfig = previous })
 	config.LoadedConfig = config.Configuration{
 		Loaded:   true,
-		API:      config.API{Path: config.DefaultAPIPath},
 		Features: config.FeatureSet{Kessel: config.Feature{Enabled: true}},
 	}
 
 	client := &recordingRBAC{allow: true}
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/features/", nil)
 	req.Header.Set("X-Rh-Identity", "present")
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	c.SetRequest(req.WithContext(identity.WithIdentity(req.Context(), identity.XRHID{Identity: identity.Identity{
 		OrgID: "42", Type: "User", User: &identity.User{Username: "alice"},
 	}})))
-	c.SetPath("/api/lightwell-next/v1.0/features/")
-	e.GET("/api/lightwell-next/v1.0/features/", func(echo.Context) error { return nil })
+	c.SetPath("/api/lightwell/v1.0/features/")
+	e.GET("/api/lightwell/v1.0/features/", func(echo.Context) error { return nil })
 
 	permissions := rbac.NewPermissionsMap()
 	permissions.Add(http.MethodGet, "features", rbac.ResourceRepositories, rbac.RbacVerbRead)
@@ -57,21 +56,20 @@ func TestKesselDisabledUsesRBAC(t *testing.T) {
 	t.Cleanup(func() { config.LoadedConfig = previous })
 	config.LoadedConfig = config.Configuration{
 		Loaded:   true,
-		API:      config.API{Path: config.DefaultAPIPath},
 		Features: config.FeatureSet{Kessel: config.Feature{Enabled: true, Users: &[]string{"other"}}},
 	}
 
 	client := &recordingRBAC{allow: true}
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/features/", nil)
 	req.Header.Set("X-Rh-Identity", "present")
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	c.SetRequest(req.WithContext(identity.WithIdentity(req.Context(), identity.XRHID{Identity: identity.Identity{
 		OrgID: "42", Type: "User", User: &identity.User{Username: "alice"},
 	}})))
-	c.SetPath("/api/lightwell-next/v1.0/features/")
-	e.GET("/api/lightwell-next/v1.0/features/", func(echo.Context) error { return nil })
+	c.SetPath("/api/lightwell/v1.0/features/")
+	e.GET("/api/lightwell/v1.0/features/", func(echo.Context) error { return nil })
 
 	permissions := rbac.NewPermissionsMap()
 	permissions.Add(http.MethodGet, "features", rbac.ResourceRepositories, rbac.RbacVerbRead)

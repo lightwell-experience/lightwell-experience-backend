@@ -12,8 +12,27 @@ import (
 
 type Querier interface {
 	CountRepositories(ctx context.Context, arg CountRepositoriesParams) (int64, error)
+	CountStoredBuilds(ctx context.Context, repoUuid uuid.UUID) (int32, error)
+	CountStoredPackages(ctx context.Context, repoUuid uuid.UUID) (int32, error)
+	CountStoredVersions(ctx context.Context, repoUuid uuid.UUID) (int32, error)
+	DeleteEmptyPackages(ctx context.Context, arg DeleteEmptyPackagesParams) error
+	DeleteMavenPackageVersionsExcept(ctx context.Context, arg DeleteMavenPackageVersionsExceptParams) error
+	DeletePackagesExcept(ctx context.Context, arg DeletePackagesExceptParams) error
+	DeletePythonPackageFilesByKey(ctx context.Context, arg DeletePythonPackageFilesByKeyParams) error
+	DeletePythonPackageFilesForVersions(ctx context.Context, versionUuids []uuid.UUID) error
+	DeletePythonPackageVersionsByKey(ctx context.Context, arg DeletePythonPackageVersionsByKeyParams) error
+	DeletePythonPackageVersionsExcept(ctx context.Context, arg DeletePythonPackageVersionsExceptParams) error
 	GetTask(ctx context.Context, id uuid.UUID) (Task, error)
 	ListRepositories(ctx context.Context, arg ListRepositoriesParams) ([]ListRepositoriesRow, error)
+	ListRepositoriesToImport(ctx context.Context, arg ListRepositoriesToImportParams) ([]ListRepositoriesToImportRow, error)
+	UpdateLastImportRepositoryVersion(ctx context.Context, arg UpdateLastImportRepositoryVersionParams) error
+	UpdateRepositoryCounts(ctx context.Context, arg UpdateRepositoryCountsParams) error
+	UpsertMavenPackageVersions(ctx context.Context, arg UpsertMavenPackageVersionsParams) ([]UpsertMavenPackageVersionsRow, error)
+	UpsertPackages(ctx context.Context, arg UpsertPackagesParams) ([]UpsertPackagesRow, error)
+	UpsertPythonPackageFiles(ctx context.Context, arg UpsertPythonPackageFilesParams) error
+	UpsertPythonPackageVersions(ctx context.Context, arg UpsertPythonPackageVersionsParams) ([]UpsertPythonPackageVersionsRow, error)
+	// A version that is already stored keeps its metadata. Only published_at moves forward.
+	UpsertPythonPackageVersionsKeepMetadata(ctx context.Context, arg UpsertPythonPackageVersionsKeepMetadataParams) ([]UpsertPythonPackageVersionsKeepMetadataRow, error)
 	UpsertRepository(ctx context.Context, arg UpsertRepositoryParams) (Repository, error)
 }
 

@@ -23,7 +23,7 @@ objects:
           webServices:
             public:
               enabled: true
-              apiPath: lightwell-next
+              apiPath: lightwell
           podSpec:
             securityContext:
               runAsNonRoot: true
@@ -266,6 +266,35 @@ objects:
               requests:
                 cpu: ${CPU_REQUEST_TASK_WORKER}
                 memory: ${MEMORY_REQUEST_TASK_WORKER}
+      jobs:
+        - name: import-lightwell-packages
+          schedule: "${IMPORT_LIGHTWELL_PACKAGES_CRON_JOB}"
+          suspend: ${{SUSPEND_IMPORT_LIGHTWELL_PACKAGES}}
+          concurrencyPolicy: Forbid
+          podSpec:
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 1001
+            image: ${IMAGE}:${IMAGE_TAG}
+            inheritEnv: true
+            command:
+              - /external-repos
+              - import-lightwell-packages
+            env:
+              - name: CLIENTS_PULP_SERVER
+                value: ${CLIENTS_PULP_SERVER}
+              - name: CLIENTS_PULP_USERNAME
+                value: ${CLIENTS_PULP_USERNAME}
+              - name: CLIENTS_PULP_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: pulp-api-token
+                    key: password
+                    optional: true
+              - name: OPTIONS_LOAD_LIGHTWELL_DEMO
+                value: ${OPTIONS_LOAD_LIGHTWELL_DEMO}
+              - name: OPTIONS_LIGHTWELL_PACKAGE_IMPORT_FORCE_AT
+                value: ${OPTIONS_LIGHTWELL_PACKAGE_IMPORT_FORCE_AT}
 
   - apiVersion: v1
     kind: Service
@@ -339,3 +368,11 @@ parameters:
     value: "false"
   - name: OPTIONS_LIGHTWELL_IGNORE_REPOS
     value: ""
+  - name: OPTIONS_LOAD_LIGHTWELL_DEMO
+    value: "true"
+  - name: OPTIONS_LIGHTWELL_PACKAGE_IMPORT_FORCE_AT
+    value: ""
+  - name: IMPORT_LIGHTWELL_PACKAGES_CRON_JOB
+    value: "*/15 * * * *"
+  - name: SUSPEND_IMPORT_LIGHTWELL_PACKAGES
+    value: "false"
