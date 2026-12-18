@@ -16,9 +16,11 @@ import (
 	"github.com/spf13/viper"
 )
 
-// DefaultAPIPath is the path segment under /api/<path>/v.../
-// Change to "lightwell" when the service leaves the lightwell-next path.
-const DefaultAPIPath = "lightwell-next"
+// APIPath is the segment under /api/. Clowder apiPath matches it.
+const APIPath = "lightwell"
+
+// APIRootPath is the public API prefix.
+const APIRootPath = "/api/" + APIPath + "/v1.0"
 
 const (
 	// RedHatOrg is the caller org id rejected by EnforceOrgId.
@@ -38,6 +40,13 @@ const (
 	LightwellClearinghouseFeature = "lightwell-clearinghouse"
 	// RepositoryStatusValid is the status written when a repository import succeeds.
 	RepositoryStatusValid = "Valid"
+	// EcosystemMaven is the repositories.ecosystem value for Java packages.
+	EcosystemMaven = "maven"
+	// EcosystemPython is the repositories.ecosystem value for Python packages.
+	EcosystemPython = "python"
+	// EcosystemNpm is the repositories.ecosystem value for JavaScript packages.
+	// Package import skips it. The npm importer is a later change.
+	EcosystemNpm = "npm"
 )
 
 // DomainForOrg returns the Pulp domain stored on a catalog row.
@@ -58,7 +67,6 @@ const RBACApplication = "content-sources"
 
 type Configuration struct {
 	Loaded   bool       `mapstructure:"Loaded"`
-	API      API        `mapstructure:"api"`
 	Logging  Logging    `mapstructure:"logging"`
 	Metrics  Metrics    `mapstructure:"metrics"`
 	Database Database   `mapstructure:"database"`
@@ -67,12 +75,6 @@ type Configuration struct {
 	Features FeatureSet `mapstructure:"features"`
 	Mocks    Mocks      `mapstructure:"mocks"`
 	Options  Options    `mapstructure:"options"`
-}
-
-// API holds HTTP API path settings.
-type API struct {
-	// Path is the /api/<path>/... segment (e.g. lightwell-next, later lightwell).
-	Path string `mapstructure:"path"`
 }
 
 type Logging struct {
@@ -321,10 +323,11 @@ type Feature struct {
 
 // Options configures Feature Service entitlement lookups and Lightwell import.
 type Options struct {
-	FeatureFilter        []string `mapstructure:"feature_filter"`
-	EntitleAll           bool     `mapstructure:"entitle_all"`
-	LoadLightwellDemo    bool     `mapstructure:"load_lightwell_demo"`
-	LightwellIgnoreRepos []string `mapstructure:"lightwell_ignore_repos"`
+	FeatureFilter                 []string `mapstructure:"feature_filter"`
+	EntitleAll                    bool     `mapstructure:"entitle_all"`
+	LoadLightwellDemo             bool     `mapstructure:"load_lightwell_demo"`
+	LightwellIgnoreRepos          []string `mapstructure:"lightwell_ignore_repos"`
+	LightwellPackageImportForceAt string   `mapstructure:"lightwell_package_import_force_at"`
 }
 
 // Mocks configures the local RBAC and Inventory mocks.
@@ -349,9 +352,9 @@ func Get() *Configuration {
 	return &LoadedConfig
 }
 
-// APIRoot is the /api/<path>/v1.0 prefix.
+// APIRoot is the /api/lightwell/v1.0 prefix.
 func (c *Configuration) APIRoot() string {
-	return "/api/" + c.API.Path + "/v1.0"
+	return APIRootPath
 }
 
 // RedisURL is host:port for the Redis client.
@@ -379,7 +382,6 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("logging.level", "info")
 	v.SetDefault("logging.console", true)
 	v.SetDefault("logging.color", false)
-	v.SetDefault("api.path", DefaultAPIPath)
 	v.SetDefault("metrics.path", "/metrics")
 	v.SetDefault("metrics.port", 9000)
 	v.SetDefault("database.host", "")
@@ -456,6 +458,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("options.entitle_all", false)
 	v.SetDefault("options.load_lightwell_demo", true)
 	v.SetDefault("options.lightwell_ignore_repos", []string{})
+	v.SetDefault("options.lightwell_package_import_force_at", "")
 
 	setFeatureDefaults(v, "features.lightwell")
 	setFeatureDefaults(v, "features.lightwell_notifications")

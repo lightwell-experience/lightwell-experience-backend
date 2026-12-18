@@ -31,6 +31,36 @@ overrides:
         go_type:
           type: "int32"
           pointer: true
+      - db_type: "pg_catalog.int8"
+        engine: "postgresql"
+        go_type:
+          type: "int64"
+      - db_type: "pg_catalog.int8"
+        engine: "postgresql"
+        nullable: true
+        go_type:
+          type: "int64"
+          pointer: true
+      - db_type: "int8"
+        engine: "postgresql"
+        go_type:
+          type: "int64"
+      - db_type: "int8"
+        engine: "postgresql"
+        nullable: true
+        go_type:
+          type: "int64"
+          pointer: true
+      - db_type: "bigint"
+        engine: "postgresql"
+        go_type:
+          type: "int64"
+      - db_type: "bigint"
+        engine: "postgresql"
+        nullable: true
+        go_type:
+          type: "int64"
+          pointer: true
       - db_type: "date"
         engine: "postgresql"
         go_type:

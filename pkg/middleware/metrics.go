@@ -87,7 +87,7 @@ func metricsSkipper(c echo.Context) bool {
 	case "/metrics", "/metrics/":
 		return true
 	}
-	pathItemsWithoutPrefixes := handler_utils.NewPathWithString(path).RemovePrefixes(config.Get().API.Path)
+	pathItemsWithoutPrefixes := handler_utils.NewPathWithString(path).RemovePrefixes(config.APIPath)
 	return pathItemsWithoutPrefixes.StartWithResources(
 		[]string{"ping"},
 	)

@@ -10,43 +10,42 @@ func TestRemovePrefixes(t *testing.T) {
 	testCases := []struct {
 		Name     string
 		Given    string
-		APIPath  string
 		Expected Path
 	}{
 		{
-			Name:     "lightwell-next status",
-			Given:    "/api/lightwell-next/v1.0/status",
-			APIPath:  "lightwell-next",
+			Name:     "v1.0 status",
+			Given:    "/api/lightwell/v1.0/status",
 			Expected: Path{"status"},
 		},
 		{
-			Name:     "lightwell-next ping",
-			Given:    "/api/lightwell-next/v1/ping",
-			APIPath:  "lightwell-next",
-			Expected: Path{"ping"},
-		},
-		{
-			Name:     "lightwell ping after switch",
+			Name:     "v1 ping",
 			Given:    "/api/lightwell/v1/ping",
-			APIPath:  "lightwell",
 			Expected: Path{"ping"},
 		},
 		{
-			Name:     "wrong api path",
-			Given:    "/api/lightwell-next/v1/ping",
-			APIPath:  "lightwell",
+			Name:     "repositories",
+			Given:    "/api/lightwell/v1.0/repositories/",
+			Expected: Path{"repositories"},
+		},
+		{
+			Name:     "version-only prefix is not stripped",
+			Given:    "/api/v1.0/status",
+			Expected: Path{},
+		},
+		{
+			Name:     "lightwell-next prefix is not stripped",
+			Given:    "/api/lightwell-next/v1.0/status",
 			Expected: Path{},
 		},
 		{
 			Name:     "plain ping",
 			Given:    "/ping",
-			APIPath:  "lightwell-next",
 			Expected: Path{},
 		},
 	}
 	for _, testCase := range testCases {
 		t.Run(testCase.Name, func(t *testing.T) {
-			assert.Equal(t, testCase.Expected, NewPathWithString(testCase.Given).RemovePrefixes(testCase.APIPath))
+			assert.Equal(t, testCase.Expected, NewPathWithString(testCase.Given).RemovePrefixes("lightwell"))
 		})
 	}
 }

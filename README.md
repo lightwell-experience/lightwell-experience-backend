@@ -44,7 +44,7 @@ make compose-clean
 
 ### Import the Lightwell catalog
 
-`make lightwell-repos` creates the `lightwell` and `public-lightwell-demo` domains and the allowlist distributions on that Pulp, then imports the allowlists. `make repos-import` runs only the import. Names in `options.lightwell_ignore_repos` are skipped. `demo=true` on the list API returns the demo catalog (org `-4`) instead of the shared catalog (org `-3`).
+`make lightwell-repos` creates the `lightwell` and `public-lightwell-demo` domains and the allowlist distributions on that Pulp, imports the allowlists, loads the package catalog, uploads those packages into Pulp, and mirrors Maven and Python back into the package tables. The catalog is the validated list plus the remediated and predisclosure rebuilds content-sources derives from Lightwell Network published versions. npm packages are uploaded to Pulp and are not imported. Demo distributions are left empty. `make repos-import` runs only the repository import. `make import-lightwell-packages` reads Maven and Python content already in Pulp into the package tables. It skips npm. Names in `options.lightwell_ignore_repos` are skipped by the repository import. `demo=true` on the list API returns the demo catalog (org `-4`) instead of the shared catalog (org `-3`).
 
 ```sh
 make lightwell-repos
@@ -62,7 +62,7 @@ make run
 
 ```sh
 curl http://localhost:8000/ping
-curl -H "$(./scripts/header.sh 12345)" http://localhost:8000/api/lightwell-next/v1.0/repositories/
+curl -H "$(./scripts/header.sh 12345)" http://localhost:8000/api/lightwell/v1.0/repositories/
 ```
 
 ### Metrics

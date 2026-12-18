@@ -22,18 +22,15 @@ import (
 func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 	previous := config.LoadedConfig
 	t.Cleanup(func() { config.LoadedConfig = previous })
-	config.LoadedConfig = config.Configuration{
-		Loaded: true,
-		API:    config.API{Path: config.DefaultAPIPath},
-	}
+	config.LoadedConfig = config.Configuration{Loaded: true}
 
 	e := ConfigureEchoWithMetrics(instrumentation.NewMetrics(prometheus.NewRegistry()))
 
 	for _, path := range []string{
 		"/ping",
 		"/ping/",
-		"/api/lightwell-next/v1.0/status",
-		"/api/lightwell-next/v1.0/openapi.json",
+		"/api/lightwell/v1.0/status",
+		"/api/lightwell/v1.0/openapi.json",
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		rec := httptest.NewRecorder()
@@ -42,8 +39,8 @@ func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 	}
 
 	for _, path := range []string{
-		"/api/lightwell-next/v1.0/features/",
-		"/api/lightwell-next/v1.0/repositories/",
+		"/api/lightwell/v1.0/features/",
+		"/api/lightwell/v1.0/repositories/",
 	} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		rec := httptest.NewRecorder()
@@ -51,7 +48,7 @@ func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, rec.Code, path)
 	}
 
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/features/", nil)
 	req.Header.Set("X-Rh-Identity", identityHeader(t, "12345", "alice"))
 	rec := httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
@@ -78,7 +75,7 @@ func TestPublicRoutesStayUpWithoutClients(t *testing.T) {
 		assert.False(t, flag.Accessible)
 	}
 
-	req = httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/repositories/", nil)
+	req = httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/repositories/", nil)
 	req.Header.Set("X-Rh-Identity", identityHeader(t, "12345", "alice"))
 	rec = httptest.NewRecorder()
 	e.ServeHTTP(rec, req)
