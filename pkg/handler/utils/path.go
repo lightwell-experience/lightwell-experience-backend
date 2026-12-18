@@ -26,18 +26,13 @@ func NewPathWithString(path string) Path {
 	return []string{}
 }
 
-// RemovePrefixes strips API prefixes such as "/api/<apiPath>/v.../"
-// and returns the remaining resource path. apiPath is the configured
-// path segment (e.g. "lightwell-next" or "lightwell").
+// RemovePrefixes strips /api/<apiPath>/v.../ and returns the remaining resource path.
 func (p Path) RemovePrefixes(apiPath string) Path {
 	output := []string(p)
 	if len(output) < 4 {
 		return []string{}
 	}
-	if output[0] != "api" {
-		return []string{}
-	}
-	if output[1] != apiPath {
+	if output[0] != "api" || output[1] != apiPath {
 		return []string{}
 	}
 	if output[2] == "" || output[2][0] != 'v' {
