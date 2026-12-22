@@ -103,6 +103,22 @@ func TestLoadClowderDatabase(t *testing.T) {
 	assert.Nil(t, got.Options.FeatureFilter)
 }
 
+func TestLoadClowderCloudwatch(t *testing.T) {
+	restoreClowder(t)
+	original := LoadedConfig
+	t.Cleanup(func() { LoadedConfig = original })
+	t.Setenv("ACG_CONFIG", "clowder.json")
+	t.Setenv("CLOUDWATCH_STREAM", "worker-pod")
+	t.Setenv("CLOUDWATCH_SESSION", "test-session")
+	clowder.LoadedConfig = &clowder.AppConfig{Logging: clowder.LoggingConfig{
+		Cloudwatch: &clowder.CloudWatchConfig{Region: "us-east-1", LogGroup: "test-group", AccessKeyId: "test-key", SecretAccessKey: "test-secret"},
+	}}
+
+	Load()
+
+	assert.Equal(t, Cloudwatch{Region: "us-east-1", Group: "test-group", Key: "test-key", Secret: "test-secret", Stream: "worker-pod", Session: "test-session"}, Get().Cloudwatch)
+}
+
 func restoreClowder(t *testing.T) {
 	t.Helper()
 	original := clowder.LoadedConfig
