@@ -25,7 +25,7 @@ func serveRouter(req *http.Request) (int, []byte, error) {
 }
 
 func TestPing(t *testing.T) {
-	paths := []string{"/ping", "/ping/", "/api/lightwell-next/v1.0/status"}
+	paths := []string{"/ping", "/ping/", "/api/lightwell/v1.0/status"}
 	for _, path := range paths {
 		req, _ := http.NewRequest("GET", path, nil)
 		code, body, err := serveRouter(req)
@@ -38,9 +38,9 @@ func TestPing(t *testing.T) {
 }
 
 func TestOpenAPI(t *testing.T) {
-	req, _ := http.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/openapi.json", nil)
+	req, _ := http.NewRequest(http.MethodGet, "/api/lightwell/v1.0/openapi.json", nil)
 	code, body, err := serveRouter(req)
 	assert.Nil(t, err)
 	assert.Equal(t, http.StatusOK, code)
-	assert.Contains(t, string(body), "/api/lightwell-next/v1.0")
+	assert.Contains(t, string(body), "/api/lightwell/v1.0")
 }

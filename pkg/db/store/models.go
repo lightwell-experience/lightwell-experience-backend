@@ -11,6 +11,66 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type MavenPackageVersion struct {
+	Uuid            uuid.UUID `json:"uuid"`
+	PackageUuid     uuid.UUID `json:"package_uuid"`
+	RepositoryUuid  uuid.UUID `json:"repository_uuid"`
+	Version         string    `json:"version"`
+	Release         string    `json:"release"`
+	PublishedAt     string    `json:"published_at"`
+	Purl            string    `json:"purl"`
+	UpstreamVersion string    `json:"upstream_version"`
+	ProjectUrl      string    `json:"project_url"`
+	License         string    `json:"license"`
+	Summary         string    `json:"summary"`
+	Description     string    `json:"description"`
+	Author          string    `json:"author"`
+	AuthorEmail     string    `json:"author_email"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+}
+
+type Package struct {
+	Uuid           uuid.UUID `json:"uuid"`
+	RepositoryUuid uuid.UUID `json:"repository_uuid"`
+	PackageGroup   string    `json:"package_group"`
+	Name           string    `json:"name"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
+type PackageFile struct {
+	Uuid                     uuid.UUID `json:"uuid"`
+	PythonPackageVersionUuid uuid.UUID `json:"python_package_version_uuid"`
+	Filename                 string    `json:"filename"`
+	Packagetype              string    `json:"packagetype"`
+	PythonVersion            string    `json:"python_version"`
+	Sha256                   string    `json:"sha256"`
+	Size                     *int64    `json:"size"`
+	RelativePath             string    `json:"relative_path"`
+	CreatedAt                time.Time `json:"created_at"`
+	UpdatedAt                time.Time `json:"updated_at"`
+}
+
+type PythonPackageVersion struct {
+	Uuid            uuid.UUID `json:"uuid"`
+	PackageUuid     uuid.UUID `json:"package_uuid"`
+	RepositoryUuid  uuid.UUID `json:"repository_uuid"`
+	Version         string    `json:"version"`
+	Release         string    `json:"release"`
+	PublishedAt     string    `json:"published_at"`
+	Purl            string    `json:"purl"`
+	UpstreamVersion string    `json:"upstream_version"`
+	ProjectUrl      string    `json:"project_url"`
+	License         string    `json:"license"`
+	Summary         string    `json:"summary"`
+	Description     string    `json:"description"`
+	Author          string    `json:"author"`
+	AuthorEmail     string    `json:"author_email"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+}
+
 type ReadyTask struct {
 	ID              uuid.UUID   `json:"id"`
 	OrgID           *string     `json:"org_id"`
