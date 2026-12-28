@@ -29,9 +29,9 @@ func TestMetricsMiddlewareSkipper(t *testing.T) {
 		{Name: "ping with /", Given: "/ping/", Expected: true},
 		{Name: "metrics", Given: "/metrics", Expected: true},
 		{Name: "metrics with /", Given: "/metrics/", Expected: true},
-		{Name: "ping as resource", Given: "/api/lightwell-next/v1/ping", Expected: true},
-		{Name: "ping as resource with slash", Given: "/api/lightwell-next/v1.0/ping/", Expected: true},
-		{Name: "status", Given: "/api/lightwell-next/v1.0/status", Expected: false},
+		{Name: "ping as resource", Given: "/api/lightwell/v1/ping", Expected: true},
+		{Name: "ping as resource with slash", Given: "/api/lightwell/v1.0/ping/", Expected: true},
+		{Name: "status", Given: "/api/lightwell/v1.0/status", Expected: false},
 	}
 	for _, testCase := range testCases {
 		t.Run(testCase.Name, func(t *testing.T) {
@@ -85,7 +85,7 @@ func TestMetricsMiddlewareWithConfig(t *testing.T) {
 
 	e := echo.New()
 	e.Use(MetricsMiddlewareWithConfig(config))
-	path := "/api/lightwell-next/v1.0/status"
+	path := "/api/lightwell/v1.0/status"
 	e.Add(http.MethodGet, path, h)
 
 	resp := httptest.NewRecorder()

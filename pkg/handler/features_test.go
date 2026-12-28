@@ -121,7 +121,7 @@ func (c *entitledClient) GetEntitledFeatures(_ context.Context, orgID string) ([
 func callFeatures(t *testing.T, id identity.Identity) api.FeatureSet {
 	t.Helper()
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/features/", nil)
 	req = req.WithContext(identity.WithIdentity(req.Context(), identity.XRHID{Identity: id}))
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)

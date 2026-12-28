@@ -5,9 +5,10 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/lightwell-experience/lightwell-experience-backend/api"
+	"github.com/lightwell-experience/lightwell-experience-backend/pkg/config"
 )
 
-const fullAPIPrefix = "/api/lightwell-next/v1.0"
+const fullAPIPrefix = config.APIRootPath
 
 // Lightwell Experience API
 //
@@ -16,7 +17,7 @@ const fullAPIPrefix = "/api/lightwell-next/v1.0"
 // @description API for the Lightwell Experience backend.
 // @license.name Apache 2.0
 // @license.url https://www.apache.org/licenses/LICENSE-2.0
-// @BasePath /api/lightwell-next/v1.0
+// @BasePath /api/lightwell/v1.0
 
 // PingResponse is the body returned by liveness and status routes.
 type PingResponse struct {

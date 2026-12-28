@@ -81,8 +81,6 @@ Note: Replica and memory guidance follows the Content Sources API service and ta
 * crc-pdf-generator
   * https://github.com/RedHatInsights/pdf-generator
   * If unavailable, Beacon and Lens PDF exports fail
-* Maven Central
-  * If unavailable, additional details will be missing for Java packages that haven't been added to the database yet 
 
 ## Routes
 

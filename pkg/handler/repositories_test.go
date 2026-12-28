@@ -33,7 +33,7 @@ func TestListRepositoriesSharedCatalog(t *testing.T) {
 		}},
 		count: 1,
 	}
-	collection, items := callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell-next/v1.0/repositories/?limit=10&search=java", "12345")
+	collection, items := callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell/v1.0/repositories/?limit=10&search=java", "12345")
 
 	require.Len(t, collection.Data, 1)
 	assert.Equal(t, "maven", collection.Data[0].Ecosystem)
@@ -67,7 +67,7 @@ func TestListRepositoriesDemoReplacesSharedCatalog(t *testing.T) {
 	reader := &fakeRepositories{count: 0}
 	features := &entitledClient{names: []string{"lightwell-network", "lightwell-network-demo"}}
 	handler := repositoryHandler{reader: reader, features: features, featuresSet: true}
-	callRepositories(t, handler, "/api/lightwell-next/v1.0/repositories/?demo=true&content_type=python&name=lightwell/python/validated-demo&sort_by=nope,ecosystem:desc&limit=500&offset=-4", "42")
+	callRepositories(t, handler, "/api/lightwell/v1.0/repositories/?demo=true&content_type=python&name=lightwell/python/validated-demo&sort_by=nope,ecosystem:desc&limit=500&offset=-4", "42")
 
 	assert.Equal(t, config.LightwellDemoOrg, reader.last.OrgID)
 	require.NotNil(t, reader.last.Ecosystem)
@@ -87,7 +87,7 @@ func TestListRepositoriesDemoReplacesSharedCatalog(t *testing.T) {
 func TestListRepositoriesInvalidDemoStaysShared(t *testing.T) {
 	withRepositoryConfig(t, nil)
 	reader := &fakeRepositories{count: 0}
-	callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell-next/v1.0/repositories/?demo=maybe", "12345")
+	callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell/v1.0/repositories/?demo=maybe", "12345")
 	assert.Equal(t, config.LightwellOrg, reader.last.OrgID)
 }
 
@@ -95,7 +95,7 @@ func TestListRepositoriesFeatureServiceErrorFailsClosed(t *testing.T) {
 	withRepositoryConfig(t, nil)
 	reader := &fakeRepositories{count: 0}
 	handler := repositoryHandler{reader: reader, features: defaultsOnError{}, featuresSet: true}
-	callRepositories(t, handler, "/api/lightwell-next/v1.0/repositories/", "12345")
+	callRepositories(t, handler, "/api/lightwell/v1.0/repositories/", "12345")
 	assert.True(t, reader.last.ApplyEntitlements)
 	assert.Empty(t, reader.last.EntitledFeatures)
 }
@@ -103,7 +103,7 @@ func TestListRepositoriesFeatureServiceErrorFailsClosed(t *testing.T) {
 func TestListRepositoriesPagingLinks(t *testing.T) {
 	withRepositoryConfig(t, nil)
 	reader := &fakeRepositories{count: 25}
-	collection, _ := callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell-next/v1.0/repositories/?limit=10&offset=10", "12345")
+	collection, _ := callRepositories(t, repositoryHandler{reader: reader, featuresSet: true}, "/api/lightwell/v1.0/repositories/?limit=10&offset=10", "12345")
 	assert.Contains(t, collection.Links.First, "offset=0")
 	assert.Contains(t, collection.Links.Prev, "offset=0")
 	assert.Contains(t, collection.Links.Next, "offset=20")
@@ -112,7 +112,7 @@ func TestListRepositoriesPagingLinks(t *testing.T) {
 
 func TestListRepositoriesDatabaseMissing(t *testing.T) {
 	e := echo.New()
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/repositories/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/repositories/", nil)
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	err := repositoryHandler{}.listRepositories(c)
@@ -124,7 +124,7 @@ func TestListRepositoriesReaderError(t *testing.T) {
 	withRepositoryConfig(t, nil)
 	reader := &fakeRepositories{listErr: errors.New("select failed")}
 	e := echo.New()
-	req := repositoryRequest("/api/lightwell-next/v1.0/repositories/", "12345")
+	req := repositoryRequest("/api/lightwell/v1.0/repositories/", "12345")
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	err := repositoryHandler{reader: reader, featuresSet: true}.listRepositories(c)

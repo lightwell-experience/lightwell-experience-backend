@@ -82,6 +82,6 @@ func resourcePath(c echo.Context) string {
 	if path == "" {
 		return ""
 	}
-	parts := handlerutils.NewPathWithString(path).RemovePrefixes(config.Get().API.Path)
+	parts := handlerutils.NewPathWithString(path).RemovePrefixes(config.APIPath)
 	return strings.Join(parts, "/")
 }

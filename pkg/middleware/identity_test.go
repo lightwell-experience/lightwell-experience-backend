@@ -15,7 +15,7 @@ import (
 func TestEnforceOrgId(t *testing.T) {
 	previous := config.LoadedConfig
 	t.Cleanup(func() { config.LoadedConfig = previous })
-	config.LoadedConfig = config.Configuration{Loaded: true, API: config.API{Path: config.DefaultAPIPath}}
+	config.LoadedConfig = config.Configuration{Loaded: true}
 
 	for _, org := range []string{config.RedHatOrg, config.CommunityOrg, config.LightwellOrg} {
 		code := callWithOrg(t, org)
@@ -29,7 +29,7 @@ func callWithOrg(t *testing.T, org string) int {
 	t.Helper()
 	e := echo.New()
 	e.HTTPErrorHandler = ce.HTTPErrorHandler
-	req := httptest.NewRequest(http.MethodGet, "/api/lightwell-next/v1.0/features/", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/lightwell/v1.0/features/", nil)
 	rec := httptest.NewRecorder()
 	c := e.NewContext(req, rec)
 	c.SetRequest(req.WithContext(identity.WithIdentity(req.Context(), identity.XRHID{Identity: identity.Identity{

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/lightwell-experience/lightwell-experience-backend/pkg/config"
@@ -26,6 +27,15 @@ type Distribution struct {
 type Client interface {
 	FindGenericDistributionByBasePath(ctx context.Context, basePath string) (*Distribution, error)
 	ResolveRepositoryFromBasePath(ctx context.Context, basePath string) (*string, error)
+}
+
+// PackageClient reads Maven and Python content over the Pulp HTTP API.
+type PackageClient interface {
+	GetLatestVersionHref(ctx context.Context, repoHref string) (*string, error)
+	ListMavenFlatPackages(ctx context.Context, repoHref string) ([]MavenFlatPackage, error)
+	GetMavenRepositoryMetrics(ctx context.Context, repoHref string) (MavenRepositoryMetrics, error)
+	GetMavenNewestPackageLastUpdated(ctx context.Context, repoHref string) (time.Time, bool, error)
+	ListPythonPackageContent(ctx context.Context, filters PythonPackageContentFilters, each func([]PythonPackageContent) error) error
 }
 
 var errDistributionNotFound = errors.New("repository distribution not found")
@@ -180,16 +190,36 @@ func (p *pulpClient) collectionPath(collection string) string {
 }
 
 func (p *pulpClient) get(ctx context.Context, path string, query url.Values) ([]byte, error) {
-	if p.http == nil {
-		return nil, fmt.Errorf("pulp http client is nil")
+	endpoint, err := p.resolveEndpoint(path, query)
+	if err != nil {
+		return nil, err
 	}
-	endpoint := p.server + path
-	if len(query) > 0 {
-		endpoint += "?" + query.Encode()
+	return p.getEndpoint(ctx, endpoint)
+}
+
+func (p *pulpClient) getEndpoint(ctx context.Context, endpoint string) ([]byte, error) {
+	status, body, err := p.doGet(ctx, endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if status.code < 200 || status.code >= 300 {
+		return nil, fmt.Errorf("pulp %s: %s", status.text, strings.TrimSpace(string(body)))
+	}
+	return body, nil
+}
+
+type pulpStatus struct {
+	code int
+	text string
+}
+
+func (p *pulpClient) doGet(ctx context.Context, endpoint string) (pulpStatus, []byte, error) {
+	if p.http == nil {
+		return pulpStatus{}, nil, fmt.Errorf("pulp http client is nil")
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, err
+		return pulpStatus{}, nil, err
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Correlation-ID", correlationID(ctx))
@@ -198,17 +228,48 @@ func (p *pulpClient) get(ctx context.Context, path string, query url.Values) ([]
 	}
 	resp, err := p.http.Do(req)
 	if err != nil {
-		return nil, err
+		return pulpStatus{}, nil, err
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("error reading pulp response: %w", err)
+		return pulpStatus{}, nil, fmt.Errorf("error reading pulp response: %w", err)
 	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("pulp %s: %s", resp.Status, strings.TrimSpace(string(body)))
+	return pulpStatus{code: resp.StatusCode, text: resp.Status}, body, nil
+}
+
+func (p *pulpClient) resolveEndpoint(path string, query url.Values) (string, error) {
+	if strings.HasPrefix(path, "http://") || strings.HasPrefix(path, "https://") {
+		parsed, err := url.Parse(path)
+		if err != nil {
+			return "", err
+		}
+		if len(query) > 0 {
+			values := parsed.Query()
+			for key, items := range query {
+				for _, item := range items {
+					values.Add(key, item)
+				}
+			}
+			parsed.RawQuery = values.Encode()
+		}
+		return parsed.String(), nil
 	}
-	return body, nil
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	endpoint := p.server + path
+	if len(query) > 0 {
+		endpoint += "?" + query.Encode()
+	}
+	return endpoint, nil
+}
+
+func joinHref(href, suffix string) string {
+	if !strings.HasSuffix(href, "/") {
+		href += "/"
+	}
+	return href + strings.TrimPrefix(suffix, "/")
 }
 
 func correlationID(ctx context.Context) string {

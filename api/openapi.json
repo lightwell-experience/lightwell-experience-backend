@@ -310,7 +310,7 @@
     },
     "servers": [
         {
-            "url": "/api/lightwell-next/v1.0"
+            "url": "/api/lightwell/v1.0"
         }
     ]
 }
