@@ -57,16 +57,17 @@ func DomainForOrg(orgID string) (string, bool) {
 const RBACApplication = "content-sources"
 
 type Configuration struct {
-	Loaded   bool       `mapstructure:"Loaded"`
-	API      API        `mapstructure:"api"`
-	Logging  Logging    `mapstructure:"logging"`
-	Metrics  Metrics    `mapstructure:"metrics"`
-	Database Database   `mapstructure:"database"`
-	Tasking  Tasking    `mapstructure:"tasking"`
-	Clients  Clients    `mapstructure:"clients"`
-	Features FeatureSet `mapstructure:"features"`
-	Mocks    Mocks      `mapstructure:"mocks"`
-	Options  Options    `mapstructure:"options"`
+	Loaded     bool       `mapstructure:"Loaded"`
+	API        API        `mapstructure:"api"`
+	Logging    Logging    `mapstructure:"logging"`
+	Cloudwatch Cloudwatch `mapstructure:"cloudwatch"`
+	Metrics    Metrics    `mapstructure:"metrics"`
+	Database   Database   `mapstructure:"database"`
+	Tasking    Tasking    `mapstructure:"tasking"`
+	Clients    Clients    `mapstructure:"clients"`
+	Features   FeatureSet `mapstructure:"features"`
+	Mocks      Mocks      `mapstructure:"mocks"`
+	Options    Options    `mapstructure:"options"`
 }
 
 // API holds HTTP API path settings.
@@ -79,6 +80,15 @@ type Logging struct {
 	Level   string `mapstructure:"level"`
 	Console bool   `mapstructure:"console"`
 	Color   bool   `mapstructure:"color"`
+}
+
+type Cloudwatch struct {
+	Region  string `mapstructure:"region"`
+	Key     string `mapstructure:"key"`
+	Secret  string `mapstructure:"secret"`
+	Session string `mapstructure:"session"`
+	Group   string `mapstructure:"group"`
+	Stream  string `mapstructure:"stream"`
 }
 
 // Metrics configures the Prometheus scrape endpoint.
@@ -379,6 +389,12 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("logging.level", "info")
 	v.SetDefault("logging.console", true)
 	v.SetDefault("logging.color", false)
+	v.SetDefault("cloudwatch.region", "")
+	v.SetDefault("cloudwatch.group", "")
+	v.SetDefault("cloudwatch.stream", DefaultLogwatchStream())
+	v.SetDefault("cloudwatch.session", "")
+	v.SetDefault("cloudwatch.secret", "")
+	v.SetDefault("cloudwatch.key", "")
 	v.SetDefault("api.path", DefaultAPIPath)
 	v.SetDefault("metrics.path", "/metrics")
 	v.SetDefault("metrics.port", 9000)
@@ -481,7 +497,7 @@ func Load() {
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.AutomaticEnv()
 	setDefaults(v)
-	applyClowderDatabase(v)
+	applyClowderResources(v)
 	applyClowderRbac(v)
 
 	if err := v.Unmarshal(&LoadedConfig); err != nil {
@@ -493,8 +509,8 @@ func Load() {
 	)
 }
 
-// applyClowderDatabase copies the Clowder database and in-memory database settings onto v.
-func applyClowderDatabase(v *viper.Viper) {
+// applyClowderResources copies provisioned resource settings onto v.
+func applyClowderResources(v *viper.Viper) {
 	if !clowder.IsClowderEnabled() {
 		return
 	}
@@ -505,6 +521,12 @@ func applyClowderDatabase(v *viper.Viper) {
 	}
 	applyClowderPostgres(v, cfg)
 	applyClowderRedis(v, cfg)
+	if cw := cfg.Logging.Cloudwatch; cw != nil {
+		v.Set("cloudwatch.region", cw.Region)
+		v.Set("cloudwatch.group", cw.LogGroup)
+		v.Set("cloudwatch.secret", cw.SecretAccessKey)
+		v.Set("cloudwatch.key", cw.AccessKeyId)
+	}
 }
 
 func applyClowderPostgres(v *viper.Viper, cfg *clowder.AppConfig) {
