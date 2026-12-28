@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1797545153 as builder
+FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1798007849 as builder
 
 WORKDIR /go/src/app
 COPY . .
